@@ -1,0 +1,9 @@
+"""A tiny calculator module for CI testing."""
+
+
+def add(a: float, b: float) -> float:
+    return a + b
+
+
+def subtract(a: float, b: float) -> float:
+    return a - b
