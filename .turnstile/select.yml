@@ -1,0 +1,24 @@
+# Turnstile Select settings. Everything here is optional.
+# mode: off | shadow | on. shadow runs every test and reports what it would skip.
+mode: shadow
+
+suites:
+  python:
+    # Changes here always run the whole suite (added to the defaults:
+    # conftest.py, pyproject.toml, lockfiles, requirements, CI workflows).
+    full_suite_triggers: []
+    # Tests that always run, for example ones that walk every module at import time.
+    always_run: []
+    # Non-Python files and the tests that read them.
+    extra_mappings: {}
+
+  web:
+    # A suite can set its own mode here; without one it uses the mode above.
+    # Changes here always run the whole suite (added to the defaults: package.json,
+    # lockfiles, tsconfig*.json, jest/vitest/babel config, __mocks__, setup files).
+    full_suite_triggers: []
+    always_run: []
+    # No test can depend on these, so a change only to them doesn't force the full suite.
+    # Proposed by init from the files recent commits changed; remove any a test reads.
+    ignore:
+      - ".gitignore"   # changed in 1 of the last 6 commits

@@ -1,0 +1,41 @@
+name: Turnstile Select test map (python)
+
+# Runs your pytest job once with per-test coverage and uploads only a
+# file -> tests map. Source code and line data never leave this job.
+# Copied from ci.yml -> test by `tu-select init`. If you change how that job
+# installs or starts its tests, make the same change here.
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: turnstile-select-map-python
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  packages: read
+  id-token: write
+
+jobs:
+  map:
+    timeout-minutes: 120
+    runs-on: ubuntu-latest
+    env:
+      TURNSTILE_SELECT_URL: https://select.withturnstile.com
+      TURNSTILE_SELECT_SUITE: python
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pytest
+      - run: pip install 'turnstile-select[map]' pytest-cov && COVERAGE_FILE="$GITHUB_WORKSPACE/.coverage" pytest -v --cov=. --cov-context=test --cov-report= --maxfail=0 -p no:cacheprovider
+        continue-on-error: true
+      - name: Build the Turnstile Select map
+        run: tu-select map --coverage-db "$GITHUB_WORKSPACE/.coverage" --repo-root "$GITHUB_WORKSPACE" --out turnstile-map.json
+      - name: Upload the map
+        run: tu-select upload turnstile-map.json

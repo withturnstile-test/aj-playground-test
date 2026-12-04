@@ -19,6 +19,13 @@ jobs:
       - run: ruff check .
 
   test:
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      TURNSTILE_SELECT: "1"
+      TURNSTILE_SELECT_URL: https://select.withturnstile.com
+      TURNSTILE_SELECT_SUITE: python
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -26,11 +33,17 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install pytest
-      - run: pytest -v
+      - run: pip install turnstile-select && pytest -v
       - name: Simulate a slower job
         run: sleep 30
 
   test-ts:
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      TURNSTILE_SELECT_URL: https://select.withturnstile.com
+      TURNSTILE_SELECT_SUITE: web
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -40,4 +53,6 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run typecheck
-      - run: npm test
+      - name: Install Turnstile Select
+        run: npm install --no-save --no-package-lock --prefix "$RUNNER_TEMP/turnstile-select" @withturnstile/select
+      - run: $RUNNER_TEMP/turnstile-select/node_modules/.bin/tu-select-js vitest
