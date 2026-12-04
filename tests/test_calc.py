@@ -1,6 +1,6 @@
 import pytest
 
-from src.calc import add, subtract
+from src.calc import add, multiply, subtract
 
 
 def test_add():
@@ -25,3 +25,11 @@ def test_add_cases(a, b, expected):
 )
 def test_subtract_cases(a, b, expected):
     assert subtract(a, b) == pytest.approx(expected)
+
+
+@pytest.mark.parametrize(
+    ("a", "b", "expected"),
+    [(4, 3, 12), (0, 5, 0), (-2, 3, -6), (1.5, 2, 3)],
+)
+def test_multiply_cases(a, b, expected):
+    assert multiply(a, b) == pytest.approx(expected)
