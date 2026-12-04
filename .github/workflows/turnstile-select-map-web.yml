@@ -1,0 +1,38 @@
+name: Turnstile Select test map (web)
+
+# Builds an import graph of the TypeScript/JavaScript code and uploads only a
+# source file -> test files map. Source code never leaves this job.
+on:
+  schedule:
+    - cron: "23 6 * * *"
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: turnstile-select-map-web
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  map:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: .
+    env:
+      TURNSTILE_SELECT_URL: https://select.withturnstile.com
+      TURNSTILE_SELECT_SUITE: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm ci
+      - run: |
+          npx -y @withturnstile/select map --out turnstile-map.json --include 'tests/**/*.test.ts'
+      - run: npx -y @withturnstile/select upload turnstile-map.json
