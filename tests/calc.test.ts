@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { add, subtract } from "../src/calc";
+import { add, multiply, subtract } from "../src/calc";
 
 describe("add", () => {
   it("adds two numbers", () => {
@@ -27,5 +27,19 @@ describe("subtract", () => {
     [0.3, 0.1, 0.2],
   ])("subtract(%d, %d) = %d", (a, b, expected) => {
     expect(subtract(a, b)).toBeCloseTo(expected);
+  });
+});
+
+describe("multiply", () => {
+  it("multiplies two numbers", () => {
+    expect(multiply(4, 3)).toBe(12);
+  });
+
+  it.each([
+    [0, 5, 0],
+    [-2, 3, -6],
+    [1.5, 2, 3],
+  ])("multiply(%d, %d) = %d", (a, b, expected) => {
+    expect(multiply(a, b)).toBeCloseTo(expected);
   });
 });
